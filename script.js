@@ -1,0 +1,133 @@
+const transactionList = document.getElementById("transaction-list");
+const transactionForm = document.getElementById("transaction-form");
+const submitBtn = document.getElementById("btn-add");
+
+const nameInput = document.getElementById("transaction-name");
+const amountInput = document.getElementById("transaction-amount");
+const typeInput = document.getElementById("transaction-type");
+const categoryInput = document.getElementById("category");
+
+let transactions;
+let editSelect = null;
+
+const STORAGE_KEY = "transactionState";
+
+function saveState(){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(transactions));
+}
+
+
+function loadState(){
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(!saved){
+        transactions = [];
+    };
+    try{
+        transactions = JSON.parse(saved);
+    }catch{
+        localStorage.removeItem(STORAGE_KEY);
+    }
+
+}
+
+transactionForm.addEventListener("submit",(e)=>{
+    e.preventDefault();
+    const nameValue = nameInput.value;
+    const amountValue = Number(amountInput.value);
+    const typeValue = typeInput.value;
+    const categoryValue = categoryInput.value;
+
+    const newTx = {
+        id:Date.now(),
+        nameValue,
+        amountValue,
+        typeValue,
+        categoryValue
+    };
+
+    transactions.unshift(newTx);
+    saveState();
+    transactionForm.reset();
+    renderList();
+});
+
+function makeSelect(options, currentValue){
+    const select = document.createElement("select");
+    options.forEach((opt)=>{
+        const option = document.createElement("option");
+        option.value = opt;
+        option.textContent = opt;
+        if(opt === currentValue) option.selected = true;
+        select.appendChild(option);
+    });
+    return select;
+}
+
+function renderList(){
+    transactionList.innerHTML = "";
+
+    transactions.forEach((tx)=>{
+        const item = document.createElement("div");
+
+        if(editSelect === tx.id){
+            const editName = document.createElement("input");
+            editName.type = "text";
+            editName.value = tx.nameValue;
+
+            const editAmount = document.createElement("input");
+            editAmount.type = "number";
+            editAmount.value = tx.amountValue;
+
+            const editType = makeSelect(["expense", "income"], tx.typeValue);
+
+            const editCategory = makeSelect(["food", "bills", "travel", "other"], tx.categoryValue);
+
+            const editSave = document.createElement("button");
+            editSave.type = "button";
+            editSave.textContent = "Update";
+            editSave.addEventListener("click",()=>{
+                
+                tx.nameValue = editName.value.trim();
+                tx.amountValue = Number(editAmount.value);
+                tx.typeValue = editType.value;
+                tx.categoryValue = editCategory.value;
+
+                editSelect = null;
+                renderList();
+            })
+
+            const editCancel = document.createElement("button");
+            editCancel.type = "button";
+            editCancel.textContent = "Cancel"
+            editCancel.addEventListener("click",()=>{
+
+                editSelect = null;
+                renderList();
+            })
+            item.append(editName, editAmount, editType, editCategory, editSave, editCancel);
+        } else{
+            const text = document.createElement("span");
+            text.textContent = `${tx.nameValue} ${tx.amountValue} ${tx.typeValue} ${tx.categoryValue} `;
+            
+            const editBtn = document.createElement('button');
+            editBtn.textContent = "Edit";
+            editBtn.addEventListener("click",()=>{
+                editSelect = tx.id;
+                renderList();
+            });
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = "Delete";
+            deleteBtn.addEventListener("click",()=>{
+                transactions = transactions.filter((t) => t.id !== tx.id);
+                saveState();
+                renderList();
+            })
+            item.append(text, editBtn, deleteBtn);
+        }
+
+        transactionList.appendChild(item);
+    });
+}
+
+loadState();
+renderList();

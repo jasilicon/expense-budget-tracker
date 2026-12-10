@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Expense Budget Tracker</title>
+</head>
+<body>
+    <header>
+        <h1>Expense Budget Tracker</h1>
+    </header>
+    <main>
+        <!-- Transaction Form -->
+        <section>
+            <form id="transaction-form">
+                <div>
+                    <label for="transaction-name">Name</label>
+                    <input type="text" required id="transaction-name" name="transaction-name">
+                </div>
+                <div>
+                    <label for="transaction-amount">Amount</label>
+                    <input type="number" required id="transaction-amount" name="transaction-amount" min="1">
+                </div>
+                <div>
+                    <label for="transaction-type">Type</label>
+                    <select name="transaction-type" id="transaction-type">
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>    
+                </div>
+                <div>
+                    <label for="category">Category</label>
+                    <select name="category" id="category">
+                        <option value="food">Food</option>
+                        <option value="bills">Bills</option>
+                        <option value="travel">Travel</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <button type="submit" id="btn-add">Add</button>
+            </form>
+        </section>
+
+        <!-- Set Budget here-->
+        <section class="budget">
+            <label for="budget">Budget</label>
+            <input type="number" id="budget" name="budget">
+            <button type="button" id="btn-budget">Set</button>
+        </section>
+
+        <!-- Summary -->
+        <section>
+            <h2>Summary</h2>
+            <div id="summary"></div>
+        </section>
+
+        <!-- Transaction List-->
+         <section class="section-filter">
+            <div class="list-filter">
+                <label for="list-filter">Filter</label>
+                <select name="list-filter" id="list-filter">
+                    <option value="all">All</option>
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                </select>
+            </div>
+            <div id="transaction-list">
+
+            </div>
+
+         </section>
+
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
