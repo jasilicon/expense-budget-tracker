@@ -1,34 +1,64 @@
 const transactionList = document.getElementById("transaction-list");
 const transactionForm = document.getElementById("transaction-form");
-const submitBtn = document.getElementById("btn-add");
+const summaryDiv = document.getElementById("summary");
 
 const nameInput = document.getElementById("transaction-name");
 const amountInput = document.getElementById("transaction-amount");
 const typeInput = document.getElementById("transaction-type");
 const categoryInput = document.getElementById("category");
 
-let transactions;
+const budgetInput = document.getElementById("budget");
+const budgetBtn = document.getElementById("btn-budget");
+const filterSelect = document.getElementById("list-filter").value;
+
+let totalSaved = 0;
+let totalSpend = 0;
+let budgetLimit = 0;
+let transactions = [];
 let editSelect = null;
+let income = 0;
+let expense = 0;
 
 const STORAGE_KEY = "transactionState";
+const BUDGET_KEY = "budgetState";
 
 function saveState(){
     localStorage.setItem(STORAGE_KEY,JSON.stringify(transactions));
+
 }
+
+budgetBtn.addEventListener("click",()=>{
+    budgetLimit = budgetInput.value;
+    renderBudgetSummary();
+    localStorage.setItem(BUDGET_KEY,JSON.stringify(budgetLimit));
+
+})
+
+
 
 
 function loadState(){
     const saved = localStorage.getItem(STORAGE_KEY);
-    if(!saved){
-        transactions = [];
-    };
-    try{
-        transactions = JSON.parse(saved);
-    }catch{
-        localStorage.removeItem(STORAGE_KEY);
-    }
+    if(saved){
+        try{
+            const parsed = JSON.parse(saved);
+            transactions = Array.isArray(parsed) ? parsed : [];
+        }catch{
+            localStorage.removeItem(STORAGE_KEY);
+            transactions = [];
+        }}
 
+    const savedBudget = localStorage.getItem(BUDGET_KEY);
+    if(savedBudget){
+        const parsedBudget = Number(JSON.parse(savedBudget));
+        budgetLimit = Number.isNaN(parsedBudget) ? 0 : parsedBudget;
+        if(budgetLimit > 0 ) budgetInput.value = budgetLimit;
+
+    } 
 }
+
+
+
 
 transactionForm.addEventListener("submit",(e)=>{
     e.preventDefault();
@@ -48,6 +78,31 @@ transactionForm.addEventListener("submit",(e)=>{
     transactions.unshift(newTx);
     saveState();
     transactionForm.reset();
+    renderList();
+    renderBudgetSummary();
+});
+
+
+function renderBudgetSummary(){
+    income = 0;
+    expense = 0;
+    for(const tx of transactions){
+        console.log(tx.typeValue);
+        if(tx.typeValue ==="income"){
+            income += Number(tx.amountValue);
+        }
+        else{
+            expense += Number(tx.amountValue);
+        }
+    }
+    summaryDiv.innerHTML = ``;
+    summaryDiv.innerHTML += `Total Budget: ${budgetLimit}`;
+    summaryDiv.innerHTML += `Total Income: ${income}`;
+    summaryDiv.innerHTML += `Total Expense: ${expense}`;
+}
+
+
+filterSelect.addEventListener("change",()=>{
     renderList();
 });
 
@@ -93,7 +148,9 @@ function renderList(){
                 tx.categoryValue = editCategory.value;
 
                 editSelect = null;
+                saveState();
                 renderList();
+                renderBudgetSummary();
             })
 
             const editCancel = document.createElement("button");
@@ -120,6 +177,7 @@ function renderList(){
             deleteBtn.addEventListener("click",()=>{
                 transactions = transactions.filter((t) => t.id !== tx.id);
                 saveState();
+                renderBudgetSummary();
                 renderList();
             })
             item.append(text, editBtn, deleteBtn);
@@ -131,3 +189,4 @@ function renderList(){
 
 loadState();
 renderList();
+renderBudgetSummary();
