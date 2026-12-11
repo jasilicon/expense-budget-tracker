@@ -100,7 +100,7 @@ function renderBudgetSummary(){
         }
         return acc;
     }, 0);
-    console.log(incomeByReduce, expenseByReduce);
+    // console.log(incomeByReduce, expenseByReduce);
 
     summaryDiv.innerHTML = ``;
     summaryDiv.innerHTML += `<p>Total Budget: ${budgetLimit}</p>`;
