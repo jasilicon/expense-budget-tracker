@@ -87,20 +87,26 @@ transactionForm.addEventListener("submit",(e)=>{
 function renderBudgetSummary(){
     income = 0;
     expense = 0;
-    for(const tx of transactions){
-        console.log(tx.typeValue);
-        if(tx.typeValue ==="income"){
-            income += Number(tx.amountValue);
+
+    const incomeByReduce = transactions.reduce((acc, curr)=>{
+        if(curr.typeValue === "income"){
+            return acc + curr.amountValue;
         }
-        else{
-            expense += Number(tx.amountValue);
+        return acc;
+    }, 0);
+    const expenseByReduce = transactions.reduce((acc, curr)=>{
+        if(curr.typeValue === "expense"){
+            return acc + curr.amountValue;
         }
-    }
+        return acc;
+    }, 0);
+    console.log(incomeByReduce, expenseByReduce);
+
     summaryDiv.innerHTML = ``;
-    summaryDiv.innerHTML += `Total Budget: ${budgetLimit}`;
-    summaryDiv.innerHTML += `Total Income: ${income}`;
-    summaryDiv.innerHTML += `Total Expense: ${expense}`;
-    summaryDiv.innerHTML += `Total Saved: ${budgetLimit + income - expense}`;
+    summaryDiv.innerHTML += `<p>Total Budget: ${budgetLimit}</p>`;
+    summaryDiv.innerHTML += `<p>Total Income: ${incomeByReduce}</p>`;
+    summaryDiv.innerHTML += `<p>Total Expense: ${expenseByReduce}</p>`;
+    summaryDiv.innerHTML += `<p>Total Saved: ${budgetLimit + incomeByReduce - expenseByReduce}</p>`;
 }
 
 
