@@ -9,7 +9,7 @@ const categoryInput = document.getElementById("category");
 
 const budgetInput = document.getElementById("budget");
 const budgetBtn = document.getElementById("btn-budget");
-const filterSelect = document.getElementById("list-filter").value;
+const filterSelect = document.getElementById("list-filter");
 
 let totalSaved = 0;
 let totalSpend = 0;
@@ -18,6 +18,7 @@ let transactions = [];
 let editSelect = null;
 let income = 0;
 let expense = 0;
+let filterTx = [];
 
 const STORAGE_KEY = "transactionState";
 const BUDGET_KEY = "budgetState";
@@ -28,7 +29,7 @@ function saveState(){
 }
 
 budgetBtn.addEventListener("click",()=>{
-    budgetLimit = budgetInput.value;
+    budgetLimit = Number(budgetInput.value);
     renderBudgetSummary();
     localStorage.setItem(BUDGET_KEY,JSON.stringify(budgetLimit));
 
@@ -99,6 +100,7 @@ function renderBudgetSummary(){
     summaryDiv.innerHTML += `Total Budget: ${budgetLimit}`;
     summaryDiv.innerHTML += `Total Income: ${income}`;
     summaryDiv.innerHTML += `Total Expense: ${expense}`;
+    summaryDiv.innerHTML += `Total Saved: ${budgetLimit + income - expense}`;
 }
 
 
@@ -120,8 +122,11 @@ function makeSelect(options, currentValue){
 
 function renderList(){
     transactionList.innerHTML = "";
-
-    transactions.forEach((tx)=>{
+    filterTx = transactions;
+    if(filterSelect.value !== "all"){
+        filterTx = transactions.filter((tx)=>tx.typeValue===filterSelect.value);
+    }
+    filterTx.forEach((tx)=>{
         const item = document.createElement("div");
 
         if(editSelect === tx.id){
@@ -163,6 +168,7 @@ function renderList(){
             })
             item.append(editName, editAmount, editType, editCategory, editSave, editCancel);
         } else{
+
             const text = document.createElement("span");
             text.textContent = `${tx.nameValue} ${tx.amountValue} ${tx.typeValue} ${tx.categoryValue} `;
             
